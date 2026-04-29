@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>咖啡冲煮指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #FDF6EC;
+      --primary: #4A2C0A;
+      --secondary: #8B5E3C;
+      --accent: #D4956A;
+      --highlight: #C8824A;
+      --text-dark: #3D2B1F;
+      --text-light: #9C7A5B;
+      --card-bg: #FFFFFF;
+      --inactive: #D4C4B0;
+      --shadow: rgba(74, 44, 10, 0.12);
+      --shadow-strong: rgba(74, 44, 10, 0.22);
+    }
+
+    body {
+      font-family: 'Nunito', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── WeChat MP Header ─── */
+    .mp-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px 44px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mp-header-title {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+    }
+    .mp-header-left {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mp-status-bar {
+      background: var(--primary);
+      height: env(safe-area-inset-top, 0px);
+    }
+
+    /* ─── Step Indicator ─── */
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 16px 24px 0;
+      margin-top: -28px;
+      position: relative;
+      z-index: 10;
+    }
+    .step-dot-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .step-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      border: 2.5px solid var(--inactive);
+      background: var(--bg);
+      color: var(--inactive);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      z-index: 2;
+    }
+    .step-dot.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 4px rgba(74,44,10,0.15);
+    }
+    .step-dot.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .step-line {
+      height: 2px;
+      width: 48px;
+      background: var(--inactive);
+      transition: background 0.5s ease;
+    }
+    .step-line.done { background: var(--accent); }
+
+    /* ─── Page Container ─── */
+    .page-wrap {
+      padding: 24px 20px 40px;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ─── Step Panels ─── */
+    .step-panel {
+      display: none;
+      animation: slideIn 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    }
+    .step-panel.active { display: block; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(36px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Section Headers ─── */
+    .section-header {
+      margin-bottom: 20px;
+      animation: fadeUp 0.4s ease 0.1s both;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .section-subtitle {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* ─── Roast Cards ─── */
+    .roast-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.4s ease 0.2s both;
+    }
+    .roast-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      border: 2.5px solid transparent;
+      box-shadow: 0 2px 12px var(--shadow);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .roast-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(212,149,106,0.08), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .roast-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--shadow-strong); }
+    .roast-card:hover::before { opacity: 1; }
+    .roast-card.selected {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 4px rgba(200,130,74,0.18), 0 6px 24px var(--shadow-strong);
+      transform: translateY(-2px);
+    }
+    .roast-card.selected::before { opacity: 1; }
+
+    .roast-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .roast-icon.light-bg  { background: linear-gradient(135deg, #FFF3D6, #FFE8A0); }
+    .roast-icon.medium-bg { background: linear-gradient(135deg, #F5E6D3, #E8C9A0); }
+    .roast-icon.dark-bg   { background: linear-gradient(135deg, #D4C4B0, #B89A7A); }
+
+    .roast-text { flex: 1; position: relative; z-index: 1; }
+    .roast-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .roast-subtitle {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+    .roast-desc {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .roast-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--inactive);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+    }
+    .roast-card.selected .roast-check {
+      background: var(--highlight);
+      border-color: var(--highlight);
+    }
+    .roast-check svg { opacity: 0; transition: opacity 0.25s ease; }
+    .roast-card.selected .roast-check svg { opacity: 1; }
+
+    /* ─── Extraction Cards ─── */
+    .extraction-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      animation: fadeUp 0.4s ease 0.2s both;
+    }
+    .extraction-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      border: 2.5px solid transparent;
+      box-shadow: 0 2px 12px var(--shadow);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .extraction-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(212,149,106,0.08), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .extraction-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px var(--shadow-strong); }
+    .extraction-card:hover::before { opacity: 1; }
+    .extraction-card.selected {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 4px rgba(200,130,74,0.18), 0 8px 28px var(--shadow-strong);
+      transform: translateY(-3px);
+    }
+    .extraction-card.selected::before { opacity: 1; }
+
+    .extraction-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .extraction-icon-bg { background: linear-gradient(135deg, #F5E6D3, #EDD9C0); }
+    .extraction-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 2px;
+      position: relative;
+      z-index: 1;
+    }
+    .extraction-ratio {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
+    }
+    .extraction-temp {
+      font-size: 11px;
+      color: var(--text-light);
+      font-weight: 600;
+      position: relative;
+      z-index: 1;
+    }
+    .extraction-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--inactive);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 2;
+    }
+    .extraction-card.selected .extraction-check {
+      background: var(--highlight);
+      border-color: var(--highlight);
+    }
+    .extraction-check svg { opacity: 0; transition: opacity 0.25s ease; }
+    .extraction-card.selected .extraction-check svg { opacity: 1; }
+
+    /* ─── Step 3 ─── */
+    .weight-display {
+      text-align: center;
+      padding: 32px 0 24px;
+      animation: fadeUp 0.4s ease 0.1s both;
+    }
+    .weight-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+    .weight-number.bump { transform: scale(1.08); }
+    .weight-unit {
+      font-family: 'Nunito', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-left: 4px;
+      vertical-align: super;
+    }
+    .weight-label {
+      font-size: 14px;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* Slider */
+    .slider-container {
+      padding: 0 4px 8px;
+      animation: fadeUp 0.4s ease 0.2s both;
+    }
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .slider-track-wrap {
+      position: relative;
+      height: 40px;
+      display: flex;
+      align-items: center;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(to right, var(--highlight) 0%, var(--highlight) var(--pct, 0%), var(--inactive) var(--pct, 0%));
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 3px solid var(--highlight);
+      box-shadow: 0 2px 10px rgba(200,130,74,0.4);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.2);
+      box-shadow: 0 4px 16px rgba(200,130,74,0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 3px solid var(--highlight);
+      box-shadow: 0 2px 10px rgba(200,130,74,0.4);
+      cursor: pointer;
+    }
+
+    /* Results Panel */
+    .results-panel {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 24px 20px;
+      margin-top: 20px;
+      box-shadow: 0 4px 20px var(--shadow);
+      animation: fadeUp 0.4s ease 0.3s both;
+    }
+    .results-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .result-item {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .result-item.full { grid-column: 1 / -1; }
+    .result-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .result-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+    .result-value.bump { transform: scale(1.12); }
+    .result-unit {
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    /* Steam Animation */
+    .steam-container {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 40px;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .steam {
+      position: absolute;
+      bottom: 0;
+      border-radius: 50%;
+      background: rgba(212,149,106,0.35);
+      animation: steamRise 2.4s ease-in-out infinite;
+    }
+    .steam:nth-child(1) { left: 20%; width: 6px; height: 6px; animation-delay: 0s; }
+    .steam:nth-child(2) { left: 45%; width: 8px; height: 8px; animation-delay: 0.6s; }
+    .steam:nth-child(3) { left: 70%; width: 5px; height: 5px; animation-delay: 1.2s; }
+    @keyframes steamRise {
+      0%   { transform: translateY(0) scale(1); opacity: 0.7; }
+      50%  { transform: translateY(-18px) scale(1.5); opacity: 0.4; }
+      100% { transform: translateY(-36px) scale(2); opacity: 0; }
+    }
+
+    /* ─── Navigation Buttons ─── */
+    .nav-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+      animation: fadeUp 0.4s ease 0.35s both;
+    }
+    .btn {
+      flex: 1;
+      padding: 16px;
+      border-radius: 16px;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      letter-spacing: 0.3px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(74,44,10,0.3);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(74,44,10,0.35);
+    }
+    .btn-primary:active { transform: translateY(0) scale(0.97); }
+    .btn-primary:disabled {
+      background: var(--inactive);
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--primary);
+      border: 2px solid var(--inactive);
+    }
+    .btn-secondary:hover {
+      border-color: var(--secondary);
+      transform: translateY(-2px);
+    }
+
+    /* ─── Decorative Beans ─── */
+    .deco-bean {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.06;
+    }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 20px rgba(74,44,10,0.3);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 1000;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── Result summary badge ─── */
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border-radius: 40px;
+      padding: 6px 14px;
+      margin-top: 16px;
+      animation: fadeUp 0.4s ease 0.4s both;
+    }
+    .result-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--highlight);
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .result-badge-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Status bar (WeChat MP style) -->
+<div class="mp-status-bar"></div>
+
+<!-- MP Header -->
+<div class="mp-header">
+  <div class="mp-header-left">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <path d="M15 18l-6-6 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <span class="mp-header-title">☕ 咖啡冲煮指南</span>
+</div>
+
+<!-- Step Indicator -->
+<div class="step-indicator">
+  <div class="step-dot-wrap">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="dot3">3</div>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- ─── STEP 1: Roast Level ─── -->
+  <div class="step-panel active" id="panel1">
+    <div class="section-header">
+      <div class="section-title">选择烘焙程度</div>
+      <div class="section-subtitle">根据你喜欢的风味，找到最适合的豆子</div>
+    </div>
+
+    <div class="roast-grid">
+      <!-- Light -->
+      <div class="roast-card" data-roast="light" onclick="selectRoast('light')">
+        <div class="roast-icon light-bg">
+          <!-- Sun / Light icon -->
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4" fill="#E8A020"/>
+            <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="#E8A020" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="roast-text">
+          <div class="roast-name">浅烘</div>
+          <div class="roast-subtitle">Light Roast</div>
+          <div class="roast-desc">花果香调，口感明亮，酸度明显</div>
+        </div>
+        <div class="roast-check">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Medium -->
+      <div class="roast-card" data-roast="medium" onclick="selectRoast('medium')">
+        <div class="roast-icon medium-bg">
+          <!-- Coffee Bean -->
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+            <path d="M6 12C6 7.5 8.5 4 12 4c3.5 0 6 3.5 6 8s-2.5 8-6 8c-3.5 0-6-3.5-6-8z" fill="#8B5E3C"/>
+            <path d="M9 12c0 1.5 1 3 3 3s3-1.5 3-3-1-3-3-3-3 1.5-3 3z" fill="#4A2C0A"/>
+            <path d="M12 9v6" stroke="#D4956A" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="roast-text">
+          <div class="roast-name">中烘</div>
+          <div class="roast-subtitle">Medium Roast</div>
+          <div class="roast-desc">均衡香醇，焦糖坚果风味，入口顺滑</div>
+        </div>
+        <div class="roast-check">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Dark -->
+      <div class="roast-card" data-roast="dark" onclick="selectRoast('dark')">
+        <div class="roast-icon dark-bg">
+          <!-- Flame -->
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2c0 4-3 6-3 10a6 6 0 0012 0c0-4-3-6-3-10-0 2-2 3-3 3S12 4 12 2z" fill="#C8824A"/>
+            <path d="M12 10c0 2-1.5 3.5-1.5 5.5a2.5 2.5 0 005 0c0-2-1.5-3.5-1.5-5.5a2 2 0 00-2-2 2 2 0 00-2 2z" fill="#FFD700" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="roast-text">
+          <div class="roast-name">深烘</div>
+          <div class="roast-subtitle">Dark Roast</div>
+          <div class="roast-desc">浓郁深沉，焦糖巧克力风味，回味悠长</div>
+        </div>
+        <div class="roast-check">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Processing Method (optional) -->
+    <div style="margin-top:28px;">
+      <div class="section-header" style="margin-bottom:14px;">
+        <div class="section-title" style="font-size:18px;">处理法（可选）</div>
+        <div class="section-subtitle">不同处理法带来截然不同的风味体验</div>
+      </div>
+      <div class="extraction-grid" style="animation: fadeUp 0.4s ease 0.3s both;">
+        <!-- Natural -->
+        <div class="extraction-card" data-processing="natural" onclick="selectProcessing('natural')">
+          <div class="extraction-check">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="extraction-icon" style="background:linear-gradient(135deg,#FFF3D6,#FFE0A0);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="7" r="3.5" fill="#E8A020"/>
+              <path d="M8.5 7l.5-2M12 7v-2.5M15.5 7l-.5-2" stroke="#E8A020" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="8" cy="15" r="2.5" fill="#C8824A" opacity="0.7"/>
+              <circle cx="12" cy="16" r="2.5" fill="#C8824A" opacity="0.8"/>
+              <circle cx="16" cy="15" r="2.5" fill="#C8824A" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="extraction-name">日晒</div>
+          <div class="roast-subtitle" style="font-size:11px;color:var(--text-light);font-weight:600;">Natural Process</div>
+          <div class="roast-desc" style="font-size:12px;color:var(--text-light);margin-top:4px;line-height:1.4;">果香浓郁，甜度高，酒香发酵感</div>
+        </div>
+        <!-- Washed -->
+        <div class="extraction-card" data-processing="washed" onclick="selectProcessing('washed')">
+          <div class="extraction-check">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="extraction-icon" style="background:linear-gradient(135deg,#D6F0F4,#B8DDE3);">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3C12 3 8 9 8 13a4 4 0 008 0C16 9 12 3 12 3z" fill="#5B9EA6" opacity="0.5"/>
+              <path d="M12 6C12 6 9 10 9 13a3 3 0 006 0C15 10 12 6 12 6z" fill="#7BBFCC" opacity="0.7"/>
+              <circle cx="11" cy="12" r="1" fill="#fff" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="extraction-name">水洗</div>
+          <div class="roast-subtitle" style="font-size:11px;color:var(--text-light);font-weight:600;">Washed Process</div>
+          <div class="roast-desc" style="font-size:12px;color:var(--text-light);margin-top:4px;line-height:1.4;">干净明亮，酸度突出，口感清爽</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-primary" id="btn1next" onclick="goToStep(2)" disabled>下一步 →</button>
+    </div>
+  </div>
+
+  <!-- ─── STEP 2: Extraction Method ─── -->
+  <div class="step-panel" id="panel2">
+    <div class="section-header">
+      <div class="section-title">选择萃取方式</div>
+      <div class="section-subtitle">不同的器具，带来不同的风味层次</div>
+    </div>
+
+    <div class="extraction-grid">
+      <!-- Mocha -->
+      <div class="extraction-card" data-extraction="mocha" onclick="selectExtraction('mocha')">
+        <div class="extraction-check">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="extraction-icon extraction-icon-bg">
+          <!-- Stove / Flame icon -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="10" width="18" height="11" rx="2" fill="#8B5E3C"/>
+            <path d="M7 10V7a5 5 0 0110 0v3" stroke="#C8824A" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 10c0 1.5 1.5 2.5 4 2.5s4-1 4-2.5" stroke="#4A2C0A" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M9 14h6" stroke="#4A2C0A" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="extraction-name">摩卡壶</div>
+        <div class="extraction-ratio">水粉比 1:7</div>
+        <div class="extraction-temp">水温 90–95°C</div>
+      </div>
+
+      <!-- Pour Over -->
+      <div class="extraction-card" data-extraction="pourOver" onclick="selectExtraction('pourOver')">
+        <div class="extraction-check">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="extraction-icon extraction-icon-bg">
+          <!-- Dripper -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M6 4h12l-2 14H8L6 4z" fill="#8B5E3C" opacity="0.3"/>
+            <path d="M5 4h14v2H5z" fill="#4A2C0A"/>
+            <path d="M8 4v2l2 12" stroke="#8B5E3C" stroke-width="1.5"/>
+            <path d="M16 4v2l-2 12" stroke="#8B5E3C" stroke-width="1.5"/>
+            <path d="M12 18v3" stroke="#D4956A" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 21h8" stroke="#D4956A" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="10" r="2" fill="#D4956A" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="extraction-name">手冲</div>
+        <div class="extraction-ratio">水粉比 1:15</div>
+        <div class="extraction-temp">水温 92–96°C</div>
+      </div>
+
+      <!-- French Press -->
+      <div class="extraction-card" data-extraction="frenchPress" onclick="selectExtraction('frenchPress')">
+        <div class="extraction-check">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="extraction-icon extraction-icon-bg">
+          <!-- Plunger -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="7" y="6" width="10" height="14" rx="2" fill="#8B5E3C" opacity="0.3"/>
+            <rect x="7" y="6" width="10" height="14" rx="2" stroke="#8B5E3C" stroke-width="1.5"/>
+            <path d="M7 10h10M7 14h10" stroke="#D4956A" stroke-width="1" opacity="0.5"/>
+            <path d="M9 6V4h6v2" stroke="#4A2C0A" stroke-width="2" stroke-linecap="round"/>
+            <rect x="8.5" y="9" width="7" height="2" rx="1" fill="#4A2C0A"/>
+          </svg>
+        </div>
+        <div class="extraction-name">法压壶</div>
+        <div class="extraction-ratio">水粉比 1:12</div>
+        <div class="extraction-temp">水温 92–94°C</div>
+      </div>
+
+      <!-- Cold Brew -->
+      <div class="extraction-card" data-extraction="coldBrew" onclick="selectExtraction('coldBrew')">
+        <div class="extraction-check">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="extraction-icon extraction-icon-bg">
+          <!-- Glass with ice -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M7 4h10l-2 16H9L7 4z" fill="#D4956A" opacity="0.3"/>
+            <path d="M7 4h10l-2 16H9L7 4z" stroke="#8B5E3C" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M5 3h14" stroke="#8B5E3C" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="9" y="9" width="3" height="3" rx="0.5" fill="#B8D4E8" opacity="0.8"/>
+            <rect x="11" y="12" width="3" height="3" rx="0.5" fill="#B8D4E8" opacity="0.8"/>
+            <path d="M10 7c1-1 3-1 4 0" stroke="#8B5E3C" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="extraction-name">冷萃</div>
+        <div class="extraction-ratio">水粉比 1:10</div>
+        <div class="extraction-temp">冷水 4–8°C</div>
+      </div>
+
+      <!-- Portable Espresso -->
+      <div class="extraction-card" data-extraction="portable" onclick="selectExtraction('portable')">
+        <div class="extraction-check">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="extraction-icon extraction-icon-bg">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="6" y="8" width="12" height="12" rx="3" fill="#8B5E3C" opacity="0.3"/>
+            <rect x="6" y="8" width="12" height="12" rx="3" stroke="#4A2C0A" stroke-width="1.5"/>
+            <rect x="9" y="5" width="6" height="5" rx="2" fill="#8B5E3C"/>
+            <circle cx="12" cy="13" r="2" fill="#4A2C0A" opacity="0.5"/>
+            <path d="M8 20h8" stroke="#8B5E3C" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="extraction-name">便携咖啡机</div>
+        <div class="extraction-ratio">水粉比 1:6</div>
+        <div class="extraction-temp">水温 90–96°C</div>
+      </div>
+
+      <!-- Vietnamese Drip -->
+      <div class="extraction-card" data-extraction="vietnamese" onclick="selectExtraction('vietnamese')">
+        <div class="extraction-check">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="extraction-icon extraction-icon-bg">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <rect x="7" y="10" width="10" height="8" rx="1" fill="#8B5E3C" opacity="0.3"/>
+            <rect x="7" y="10" width="10" height="8" rx="1" stroke="#4A2C0A" stroke-width="1.5"/>
+            <rect x="8" y="6" width="8" height="5" rx="1" stroke="#C8824A" stroke-width="1.5" fill="#C8824A" opacity="0.3"/>
+            <path d="M9 18v2h6v-2" stroke="#8B5E3C" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="12" cy="8" r="1" fill="#4A2C0A" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="extraction-name">越式滴滴壶</div>
+        <div class="extraction-ratio">水粉比 1:10</div>
+        <div class="extraction-temp">水温 90–94°C</div>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-secondary" onclick="goToStep(1)">← 上一步</button>
+      <button class="btn btn-primary" id="btn2next" onclick="goToStep(3)" disabled>下一步 →</button>
+    </div>
+  </div>
+
+  <!-- ─── STEP 3: Weight & Results ─── -->
+  <div class="step-panel" id="panel3">
+    <div class="section-header">
+      <div class="section-title">设置咖啡用量</div>
+      <div class="section-subtitle">滑动调节，配方自动计算</div>
+    </div>
+
+    <div class="weight-display">
+      <div class="weight-number" id="weightNumber">15.0</div>
+      <span class="weight-unit">g</span>
+      <div class="weight-label">咖啡粉用量</div>
+      <!-- Steam animation -->
+      <div class="steam-container" id="steamContainer">
+        <div class="steam"></div>
+        <div class="steam"></div>
+        <div class="steam"></div>
+      </div>
+    </div>
+
+    <div class="slider-container">
+      <div class="slider-labels">
+        <span>5g</span>
+        <span>咖啡粉重量</span>
+        <span>50g</span>
+      </div>
+      <div class="slider-track-wrap">
+        <input type="range" id="weightSlider" min="5" max="50" step="0.5" value="15"
+          oninput="onWeightChange(this.value)" />
+      </div>
+    </div>
+
+    <div class="results-panel" id="resultsPanel">
+      <div class="results-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke="#4A2C0A" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        冲煮配方
+      </div>
+      <div class="results-grid">
+        <div class="result-item">
+          <div class="result-label">💧 用水量</div>
+          <div class="result-value" id="resultWater">225</div>
+          <div class="result-unit">ml</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">🌡️ 水温</div>
+          <div class="result-value" id="resultTemp">92–96</div>
+          <div class="result-unit">°C</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">⚖️ 水粉比</div>
+          <div class="result-value" id="resultRatio">1:15</div>
+          <div class="result-unit">&nbsp;</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">🔧 研磨度</div>
+          <div class="result-value" id="resultGrind">中细</div>
+          <div class="result-unit">&nbsp;</div>
+        </div>
+        <div class="result-item full">
+          <div class="result-label">⏱️ 建议冲煮时间</div>
+          <div class="result-value" id="resultBrewTime">2-4分钟</div>
+          <div class="result-unit">&nbsp;</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-badge" id="resultBadge">
+      <div class="result-badge-dot"></div>
+      <div class="result-badge-text" id="badgeText">已选择：中烘 · 手冲</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-secondary" onclick="goToStep(2)">← 上一步</button>
+      <button class="btn btn-primary" onclick="resetAll()">🔄 重新开始</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── State ───
+  const state = {
+    roast: null,
+    processing: null,
+    extraction: null,
+    weight: 15
+  };
+
+  const extractionMethods = {
+    mocha:       { name: '摩卡壶',     ratio: 7,  tempMin: 90, tempMax: 95, grind: '细',   brewTime: '3–5分钟'   },
+    pourOver:    { name: '手冲',       ratio: 15, tempMin: 92, tempMax: 96, grind: '中细', brewTime: '2–4分钟'   },
+    frenchPress: { name: '法压壶',     ratio: 12, tempMin: 92, tempMax: 94, grind: '粗',   brewTime: '4–5分钟'   },
+    coldBrew:    { name: '冷萃',       ratio: 10, tempMin: 4,  tempMax: 8,  grind: '粗',   brewTime: '12–18小时' },
+    portable:    { name: '便携咖啡机', ratio: 6,  tempMin: 90, tempMax: 96, grind: '极细', brewTime: '1–2分钟'   },
+    vietnamese:  { name: '越式滴滴壶', ratio: 10, tempMin: 90, tempMax: 94, grind: '细',   brewTime: '3–5分钟'   }
+  };
+
+  const roastNames = {
+    light:  '浅烘',
+    medium: '中烘',
+    dark:   '深烘'
+  };
+
+  const processingNames = {
+    natural: '日晒',
+    washed:  '水洗'
+  };
+
+  // ─── Navigation ───
+  function goToStep(n) {
+    // animate panel out/in
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById('panel' + n);
+    panel.style.animation = 'none';
+    panel.offsetHeight; // reflow
+    panel.style.animation = 'slideIn 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94) both';
+    panel.classList.add('active');
+
+    // update dots
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.classList.remove('active', 'done');
+      if (i < n) dot.classList.add('done');
+      if (i === n) dot.classList.add('active');
+    }
+    // update lines
+    document.getElementById('line1').classList.toggle('done', n > 2);
+    document.getElementById('line2').classList.toggle('done', n > 3);
+
+    // update results if on step 3
+    if (n === 3) updateResults();
+  }
+
+  // ─── Processing Selection ───
+  function selectProcessing(key) {
+    state.processing = state.processing === key ? null : key;
+    document.querySelectorAll('[data-processing]').forEach(c => c.classList.remove('selected'));
+    if (state.processing) {
+      document.querySelector('[data-processing="' + key + '"]').classList.add('selected');
+      showToast('已选择：' + processingNames[key]);
+    }
+  }
+
+  // ─── Roast Selection ───
+  function selectRoast(key) {
+    state.roast = key;
+    document.querySelectorAll('.roast-card').forEach(c => c.classList.remove('selected'));
+    document.querySelector('[data-roast="' + key + '"]').classList.add('selected');
+    document.getElementById('btn1next').disabled = false;
+    showToast('已选择：' + roastNames[key]);
+  }
+
+  // ─── Extraction Selection ───
+  function selectExtraction(key) {
+    state.extraction = key;
+    document.querySelectorAll('.extraction-card').forEach(c => c.classList.remove('selected'));
+    document.querySelector('[data-extraction="' + key + '"]').classList.add('selected');
+    document.getElementById('btn2next').disabled = false;
+    showToast('已选择：' + extractionMethods[key].name);
+  }
+
+  // ─── Weight Slider ───
+  function onWeightChange(val) {
+    state.weight = parseFloat(val);
+    const numEl = document.getElementById('weightNumber');
+    numEl.textContent = parseFloat(val).toFixed(1);
+    numEl.classList.add('bump');
+    setTimeout(() => numEl.classList.remove('bump'), 150);
+    updateResults();
+  }
+
+  // ─── Update Results ───
+  function updateResults() {
+    if (!state.extraction) return;
+    const method = extractionMethods[state.extraction];
+    const weight = state.weight;
+    const water = Math.round(weight * method.ratio);
+    const temp = method.tempMin === method.tempMax
+      ? String(method.tempMin)
+      : `${method.tempMin}–${method.tempMax}`;
+
+    animateResult('resultWater', water);
+    animateResultText('resultTemp', temp);
+    animateResultText('resultRatio', '1:' + method.ratio);
+    animateResultText('resultGrind', method.grind);
+    animateResultText('resultBrewTime', method.brewTime);
+
+    // Update badge
+    const roastLabel = roastNames[state.roast] || '';
+    const procLabel = state.processing ? processingNames[state.processing] : '';
+    const extLabel = method.name;
+    const parts = [roastLabel, procLabel, extLabel].filter(Boolean).join(' · ');
+    document.getElementById('badgeText').textContent = `已选择：${parts}`;
+
+    // Show/hide steam based on method
+    const steam = document.getElementById('steamContainer');
+    steam.style.display = (state.extraction === 'coldBrew') ? 'none' : 'block';
+  }
+
+  function animateResult(id, newVal) {
+    const el = document.getElementById(id);
+    const current = parseInt(el.textContent) || 0;
+    if (current === newVal) return;
+    el.classList.add('bump');
+    const duration = 300;
+    const steps = 20;
+    const stepVal = (newVal - current) / steps;
+    let step = 0;
+    const interval = setInterval(() => {
+      step++;
+      el.textContent = Math.round(current + stepVal * step);
+      if (step >= steps) {
+        el.textContent = newVal;
+        clearInterval(interval);
+        setTimeout(() => el.classList.remove('bump'), 200);
+      }
+    }, duration / steps);
+  }
+
+  function animateResultText(id, text) {
+    const el = document.getElementById(id);
+    el.classList.add('bump');
+    setTimeout(() => {
+      el.textContent = text;
+      el.classList.remove('bump');
+    }, 100);
+  }
+
+  // ─── Reset ───
+  function resetAll() {
+    state.roast = null;
+    state.processing = null;
+    state.extraction = null;
+    state.weight = 15;
+    document.querySelectorAll('.roast-card, .extraction-card, [data-processing]').forEach(c => c.classList.remove('selected'));
+    document.getElementById('btn1next').disabled = true;
+    document.getElementById('btn2next').disabled = true;
+    document.getElementById('weightSlider').value = 15;
+    document.getElementById('weightNumber').textContent = '15.0';
+    goToStep(1);
+    showToast('已重置，开始新的冲煮');
+  }
+
+  // ─── Toast ───
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  // ─── Slider gradient update ───
+  const slider = document.getElementById('weightSlider');
+  function updateSliderGradient(val) {
+    const pct = ((val - slider.min) / (slider.max - slider.min)) * 100;
+    slider.style.setProperty('--pct', pct + '%');
+  }
+  slider.addEventListener('input', e => updateSliderGradient(e.target.value));
+  updateSliderGradient(15);
+</script>
+</body>
+</html>
